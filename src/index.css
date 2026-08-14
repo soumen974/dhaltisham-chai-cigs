@@ -4,8 +4,17 @@
 
 html, body, #root {
   height: 100%;
+  height: 100dvh;
+  width: 100%;
   margin: 0;
-  overflow-x: hidden;
+  padding: 0;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -13,13 +22,17 @@ body {
   background-color: #120c16;
 }
 
-/* thin, warm-toned scrollbar in case content ever scrolls */
+/* thin, warm-toned scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #e8632c66;
+  background: rgba(232, 99, 44, 0.4);
   border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 99, 44, 0.7);
 }
 
 .grain::before {
@@ -27,9 +40,9 @@ body {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  z-index: 40;
+  z-index: 10;
 }
 
 @keyframes spin {
@@ -37,53 +50,128 @@ body {
   to { transform: rotate(360deg); }
 }
 
+.animate-spin-slow {
+  animation: spin 8s linear infinite;
+}
+
+/* Vinyl record grooves styling */
+.vinyl-disc {
+  background: radial-gradient(
+    circle at center,
+    #2a1820 0%,
+    #2a1820 18%,
+    #11090f 20%,
+    #1c1018 35%,
+    #11090f 50%,
+    #1c1018 65%,
+    #11090f 80%,
+    #241016 100%
+  );
+  box-shadow: 
+    0 0 0 1px rgba(255, 255, 255, 0.15),
+    0 4px 14px rgba(0, 0, 0, 0.5),
+    inset 0 0 10px rgba(0, 0, 0, 0.7);
+}
+
+.vinyl-sheen {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    transparent 35%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 65%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+}
+
+/* Custom Range Input (Slider) */
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.25);
   outline: none;
   cursor: pointer;
+  touch-action: none;
+  position: relative;
 }
 
-/* WebKit (Chrome, Safari, Edge, Brave) */
+/* WebKit (Chrome, Safari, Edge, iOS, Android) */
 input[type='range']::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
   background: transparent;
 }
+
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
-  background: #f2a154;
-  border: 2px solid #241016;
+  background: #ffffff;
+  border: 2px solid rgba(36, 16, 22, 0.6);
   cursor: pointer;
-  margin-top: -4.5px; /* (thumb 13px - track 4px) / 2, centers thumb on track */
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  margin-top: -4px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  opacity: 0.95;
+  transform: scale(0.9);
+  transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type='range']:hover::-webkit-slider-thumb,
+input[type='range']:focus::-webkit-slider-thumb,
+input[type='range']:active::-webkit-slider-thumb {
+  opacity: 1;
+  transform: scale(1.25);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3), 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
 /* Firefox */
 input[type='range']::-moz-range-track {
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.25);
 }
+
 input[type='range']::-moz-range-progress {
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
-  background: #f2a154;
+  background: #ffffff;
 }
+
 input[type='range']::-moz-range-thumb {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
-  background: #f2a154;
-  border: 2px solid #241016;
+  background: #ffffff;
+  border: 2px solid rgba(36, 16, 22, 0.6);
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  opacity: 0.95;
+  transform: scale(0.9);
+  transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
+
+input[type='range']:hover::-moz-range-thumb,
+input[type='range']:focus::-moz-range-thumb,
+input[type='range']:active::-moz-range-thumb {
+  opacity: 1;
+  transform: scale(1.25);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3), 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Text marquee scroll for long track titles if desired */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: inline-block;
+  white-space: nowrap;
+  animation: marquee 16s linear infinite;
+}
+

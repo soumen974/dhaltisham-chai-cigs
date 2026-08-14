@@ -15,6 +15,7 @@ function thumbUrl(id) {
 }
 
 // IST clock, formatted like "3:54 pm"
+
 function useISTClock() {
   const [now, setNow] = useState('')
   useEffect(() => {
@@ -128,6 +129,14 @@ export default function App() {
 
   const clock = useISTClock()
   const online = useOnlineCount()
+
+  useEffect(() => {
+    if (title && title !== 'छेड़ो एक धुन…') {
+      document.title = `dhaltishaam — ${title}`
+    } else {
+      document.title = 'dhaltishaam'
+    }
+  }, [title])
 
   const startPolling = useCallback(() => {
     clearInterval(intervalRef.current)
@@ -283,7 +292,7 @@ export default function App() {
   const progress = duration ? (currentTime / duration) * 100 : 0
 
   return (
-    <div className="relative h-screen w-full overflow-hidden text-cream grain">
+    <div className="fixed inset-0 h-full h-[100dvh] w-full overflow-hidden text-cream grain select-none">
       {/* hidden YouTube player */}
       <div id="yt-player" className="fixed -bottom-10 -left-10 opacity-0 pointer-events-none" />
 
@@ -291,22 +300,22 @@ export default function App() {
       <img
         src="/bg-mobile.jpg"
         alt=""
-        className="sm:hidden absolute inset-0 w-full h-full object-cover object-center"
+        className="sm:hidden absolute inset-0 w-full h-full object-cover object-center z-0"
         loading="eager"
         fetchpriority="high"
       />
       <img
         src="/bg-desktop.jpg"
         alt=""
-        className="hidden sm:block absolute inset-0 w-full h-full object-cover object-center"
+        className="hidden sm:block absolute inset-0 w-full h-full object-cover object-center z-0"
         loading="eager"
         fetchpriority="high"
       />
-      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/50 to-transparent pointer-events-none" />
-      <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/55 via-black/10 to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/50 to-transparent pointer-events-none z-0" />
+      <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/55 via-black/10 to-transparent pointer-events-none z-0" />
 
       {/* ===== TOP STATUS BAR ===== */}
-      <div className="absolute inset-x-0 top-0 z-30 flex items-start justify-between px-4 sm:px-6 pt-4 sm:pt-5">
+      <div className="fixed inset-x-0 top-0 z-50 flex items-start justify-between px-4 sm:px-6 pt-4 sm:pt-5 pt-[max(1rem,env(safe-area-inset-top))]">
         <span className="text-sm font-medium text-white/90 tabular-nums drop-shadow">
           {clock}
         </span>
@@ -321,7 +330,8 @@ export default function App() {
             <button
               onClick={() => setShowPlaylistBox((v) => !v)}
               aria-label="playlist settings"
-              className="w-8 h-8 grid place-items-center rounded-full bg-black/35 border border-white/15 text-white/85 hover:text-white hover:bg-black/50 transition backdrop-blur-sm"
+              type="button"
+              className="w-8 h-8 grid place-items-center rounded-full bg-black/35 border border-white/15 text-white/85 hover:text-white hover:bg-black/50 transition backdrop-blur-sm touch-manipulation cursor-pointer"
             >
               <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
                 <path d="M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zm14.59-4.41L15 14.17V8.83l2.59 2.58L19 10l-4-4-4 4 1.41 1.41L15 8.83v5.34l-2.59-2.58L11 13l4 4 4-4z" />
@@ -330,8 +340,8 @@ export default function App() {
           </div>
 
           {showPlaylistBox && (
-            <div className="w-64 max-w-[80vw] rounded-xl bg-[#1c1014]/90 border border-white/15 backdrop-blur-md shadow-xl p-3">
-              <p className="text-[11px] text-white/60 mb-2 leading-snug">
+            <div className="w-64 max-w-[80vw] rounded-xl bg-white/20 border border-white/35 backdrop-blur-xl shadow-2xl p-3 text-white">
+              <p className="text-[11px] text-white/80 mb-2 leading-snug">
                 अपना YouTube playlist/video link डालें
               </p>
               <input
@@ -339,27 +349,29 @@ export default function App() {
                 value={playlistInput}
                 onChange={(e) => setPlaylistInput(e.target.value)}
                 placeholder="https://youtube.com/playlist?list=…"
-                className="w-full rounded-lg bg-black/40 border border-white/15 text-xs text-white placeholder-white/35 px-2.5 py-2 outline-none focus:border-amber/70"
+                className="w-full rounded-lg bg-black/30 border border-white/25 text-xs text-white placeholder-white/50 px-2.5 py-2 outline-none focus:border-amber"
               />
               {playlistError && (
-                <p className="text-[11px] text-ember mt-1.5">{playlistError}</p>
+                <p className="text-[11px] text-amber font-medium mt-1.5">{playlistError}</p>
               )}
               <div className="flex items-center gap-2 mt-2.5">
                 <button
                   onClick={loadCustomPlaylist}
-                  className="flex-1 rounded-lg bg-amber text-[#241016] text-xs font-semibold py-1.5 hover:brightness-105 transition"
+                  type="button"
+                  className="flex-1 rounded-lg bg-white text-[#241016] text-xs font-semibold py-1.5 hover:bg-white/90 transition shadow"
                 >
                   Load
                 </button>
                 <button
                   onClick={loadDefaultPlaylist}
-                  className="flex-1 rounded-lg bg-white/10 text-white text-xs font-medium py-1.5 hover:bg-white/15 transition"
+                  type="button"
+                  className="flex-1 rounded-lg bg-black/30 text-white text-xs font-medium py-1.5 hover:bg-black/40 transition"
                 >
                   Use default
                 </button>
               </div>
               {!usingDefault && (
-                <p className="text-[10px] text-white/40 mt-2">
+                <p className="text-[10px] text-white/70 mt-2">
                   Custom playlist चल रही है
                 </p>
               )}
@@ -369,32 +381,32 @@ export default function App() {
       </div>
 
       {/* ===== FLOATING BOTTOM PLAYER ===== */}
-      <div className="absolute inset-x-0 bottom-6 sm:bottom-9 z-30 flex justify-center px-4">
-        <div className="flex items-center gap-4 sm:gap-5 w-full max-w-md rounded-full bg-[#241016]/75 backdrop-blur-md border border-white/10 shadow-2xl pl-3 pr-5 py-3">
+      <div className="fixed inset-x-0 bottom-28 md:bottom-20 z-50 flex justify-center px-3 sm:px-6 pb-[env(safe-area-inset-bottom)]">
+        <div className="flex items-center gap-3 sm:gap-4.5 w-full max-w-[calc(100vw-1.5rem)] sm:max-w-xl md:max-w-2xl rounded-full bg-black/3 backdrop-blur-xl border border-white/35 shadow-xl shadow-black/40 pl-3.5 pr-4 sm:pl-4 sm:pr-6 py-2.5 sm:py-3.5">
           {/* rotating thumbnail */}
-          <div className="relative shrink-0 w-14 h-14">
-            <div className="absolute inset-0 rounded-full bg-black/60 shadow-inner" />
+          <div className="relative shrink-0 w-[5.2rem] md:h-20 md:w-20 h-[5.2rem] ">
+            <div className="absolute inset-0 rounded-full bg-black/40 shadow-inner" />
             {thumbUrl(videoId) && (
               <img
                 key={videoId}
                 src={thumbUrl(videoId)}
                 alt=""
-                className="w-14 h-14 rounded-full object-cover border-2 border-white/10"
+                className="w-full h-full rounded-full object-cover border-2 border-white/40 shadow"
                 style={{
                   animation: 'spin 7s linear infinite',
                   animationPlayState: isPlaying ? 'running' : 'paused',
                 }}
               />
             )}
-            <div className="absolute inset-0 m-auto w-2.5 h-2.5 rounded-full bg-[#241016] border border-white/20" />
+            <div className="absolute inset-0 m-auto w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full bg-[#241016] border border-white/40" />
           </div>
 
           {/* title + progress */}
           <div className="flex-1 min-w-0">
-            <p className="truncate text-[15px] font-semibold text-white leading-tight">
+            <p className="truncate text-xs sm:text-base font-semibold text-white leading-tight drop-shadow-sm">
               {title}
             </p>
-            <p className="truncate text-xs text-white/50 leading-tight mb-1.5">
+            <p className="truncate text-[11px] sm:text-xs text-white/80 leading-tight mb-2 sm:mb-1.5">
               {author}
             </p>
             <input
@@ -403,57 +415,60 @@ export default function App() {
               max={duration || 0}
               value={currentTime}
               onChange={seek}
-              className="w-full"
+              className="w-full block"
               style={{
-                background: `linear-gradient(to right, #f2a154 ${progress}%, rgba(255,255,255,0.25) ${progress}%)`,
+                background: `linear-gradient(to right, #ffffff ${progress}%, rgba(255,255,255,0.3) ${progress}%)`,
               }}
             />
+            <div className="flex items-center gap-1.5 pt-3 text-[10px] sm:text-xs text-white/80 font-medium tabular-nums leading-none">
+              <span>{formatTime(currentTime)}</span>
+              <span className="text-white/50">/</span>
+              <span>{formatTime(duration)}</span>
+            </div>
           </div>
 
           {/* controls */}
-          <div className="flex flex-col items-center gap-1 shrink-0">
-            <div className="flex items-center gap-1">
-              <button
-                onClick={prev}
-                aria-label="previous"
-                className="w-7 h-7 grid place-items-center rounded-full text-white/70 hover:text-white transition"
-              >
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                  <path d="M6 6h2v12H6zM20 6L10 12l10 6z" />
-                </svg>
-              </button>
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <button
+              onClick={prev}
+              type="button"
+              aria-label="previous"
+              className="w-8 h-8 sm:w-9 sm:h-9 grid place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 active:scale-95 transition touch-manipulation cursor-pointer"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <path d="M6 6h2v12H6zM20 6L10 12l10 6z" />
+              </svg>
+            </button>
 
-              <button
-                onClick={togglePlay}
-                disabled={!ready}
-                aria-label={isPlaying ? 'pause' : 'play'}
-                className="w-10 h-10 grid place-items-center rounded-full bg-white hover:scale-105 active:scale-95 transition shadow-md disabled:opacity-50"
-              >
-                {isPlaying ? (
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="#241016">
-                    <rect x="6" y="5" width="4" height="14" rx="1" />
-                    <rect x="14" y="5" width="4" height="14" rx="1" />
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="#241016">
-                    <path d="M7 5l13 7-13 7z" />
-                  </svg>
-                )}
-              </button>
-
-              <button
-                onClick={next}
-                aria-label="next"
-                className="w-7 h-7 grid place-items-center rounded-full text-white/70 hover:text-white transition"
-              >
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                  <path d="M16 6h2v12h-2zM4 6l10 6-10 6z" />
+            <button
+              onClick={togglePlay}
+              type="button"
+              disabled={!ready}
+              aria-label={isPlaying ? 'pause' : 'play'}
+              className="w-11 h-11 sm:w-12 sm:h-12 grid place-items-center rounded-full bg-white text-[#241016] hover:bg-white/95 hover:scale-105 active:scale-95 transition shadow-lg disabled:opacity-50 touch-manipulation cursor-pointer shrink-0"
+            >
+              {isPlaying ? (
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="#241016">
+                  <rect x="6" y="5" width="4" height="14" rx="1" />
+                  <rect x="14" y="5" width="4" height="14" rx="1" />
                 </svg>
-              </button>
-            </div>
-            <span className="text-[10px] text-white/45 tabular-nums">
-              {formatTime(currentTime)} / {formatTime(duration)}
-            </span>
+              ) : (
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="#241016" className="ml-0.5">
+                  <path d="M7 5l13 7-13 7z" />
+                </svg>
+              )}
+            </button>
+
+            <button
+              onClick={next}
+              type="button"
+              aria-label="next"
+              className="w-8 h-8 sm:w-9 sm:h-9 grid place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 active:scale-95 transition touch-manipulation cursor-pointer"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <path d="M16 6h2v12h-2zM4 6l10 6-10 6z" />
+              </svg>
+            </button>
           </div>
         </div>
       </div>
