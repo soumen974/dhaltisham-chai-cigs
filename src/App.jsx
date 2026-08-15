@@ -712,7 +712,7 @@ export default function App() {
       </div>
 
       {/* ===== FLOATING BOTTOM PLAYER ===== */}
-      <div className="fixed inset-x-0 bottom-28 md:bottom-20 z-50 flex justify-center px-3 sm:px-6 pb-[env(safe-area-inset-bottom)]">
+      <div className="fixed inset-x-0 bottom-20 md:bottom-20 z-50 flex justify-center px-3 sm:px-6 pb-[env(safe-area-inset-bottom)]">
 
         {/* ---- MOBILE: compact glass card ---- */}
         <div
