@@ -475,12 +475,22 @@ export default function App() {
 
   const shufflePlay = () => {
     const p = playerRef.current
-    if (!p || !p.getPlaylist) return
+    if (!p) return
+
+    if (likedMode) {
+      if (likedSongs.length < 2) return
+      const candidates = likedSongs.map((_, i) => i).filter((i) => i !== likedIndex)
+      const idx = candidates[Math.floor(Math.random() * candidates.length)]
+      playLikedIndex(idx)
+      return
+    }
+
+    if (!p.getPlaylist) return
     const list = p.getPlaylist()
     if (!list || list.length < 2) return
     const current = p.getPlaylistIndex ? p.getPlaylistIndex() : -1
-    let idx = Math.floor(Math.random() * list.length)
-    if (idx === current) idx = (idx + 1) % list.length
+    const candidates = list.map((_, i) => i).filter((i) => i !== current)
+    const idx = candidates[Math.floor(Math.random() * candidates.length)]
     p.playVideoAt(idx)
     primePlayback(p)
     setLikedMode(false)
@@ -833,15 +843,15 @@ export default function App() {
               type="button"
               disabled={!ready}
               aria-label={isPlaying ? 'pause' : 'play'}
-              className="w-14 relative h-14 grid place-items-center rounded-full bg-gradient-to-b from-[#f2985e] to-[#c14f27] text-white hover:brightness-105 active:scale-95 transition shadow-lg shadow-black/40 disabled:opacity-50 touch-manipulation cursor-pointer shrink-0"
+              className="w-14 relative h-14 grid place-items-center rounded-full bg-white text-black hover:brightness-105 active:scale-95 transition shadow-lg shadow-black/40 disabled:opacity-50 touch-manipulation cursor-pointer shrink-0"
             >
               {isPlaying ? (
-                <svg className='absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2'  viewBox="0 0 24 24" width="19" height="19" fill="#fff">
+                <svg className='absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2'  viewBox="0 0 24 24" width="19" height="19" fill="#000">
                   <rect x="6" y="5" width="4" height="18" rx="1" />
                   <rect x="14" y="5" width="4" height="18" rx="1" />
                 </svg>
               ) : (
-                <svg className='absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 ' viewBox="0 0 24 24" width="23" height="27" fill="#fff">
+                <svg className='absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 ' viewBox="0 0 24 24" width="23" height="27" fill="#000">
                   <path d="M7 5l13 7-13 7z" />
                 </svg>
               )}
